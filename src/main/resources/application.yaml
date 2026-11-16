@@ -10,6 +10,9 @@ spring:
     properties:
       hibernate:
         format_sql: true
+        # day처럼 DB 예약어와 겹치는 컬럼·테이블 이름을 자동으로 따옴표 처리한다.
+        # (H2는 day가 예약어라 이 설정이 없으면 games 테이블 생성이 조용히 실패한다.)
+        auto_quote_keyword: true
 
 server:
   port: 8080

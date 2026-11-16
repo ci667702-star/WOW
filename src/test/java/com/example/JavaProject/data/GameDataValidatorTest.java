@@ -33,7 +33,7 @@ class GameDataValidatorTest {
                         [{ "id": "FAC_BROKEN", "name": "부서진 둑", "type": "DAM",
                            "initialDurability": 150, "initialStatus": "OPERATIONAL" }]
                         """), FacilityData.class),
-                real.cards(), real.events(), real.endings());
+                real.cards(), real.events(), real.fixedEvents(), real.endings());
 
         List<String> errors = errorsOf(files);
 
@@ -45,7 +45,7 @@ class GameDataValidatorTest {
     @Test
     void 존재하지_않는_ID_참조와_중복_ID를_잡아낸다() {
         GameDataFiles files = new GameDataFiles(real.characters(), real.factions(), real.facilities(),
-                real.cards(), real.events(),
+                real.cards(), real.events(), real.fixedEvents(),
                 loader.parse("endings/endings.json", json("""
                         [
                           { "id": "END_A", "name": "a", "type": "VICTORY", "reason": "GOAL_ACHIEVED", "priority": 1,
@@ -79,7 +79,7 @@ class GameDataValidatorTest {
                              ] }
                            } ] }]
                         """), EventData.class),
-                real.endings());
+                real.fixedEvents(), real.endings());
 
         List<String> errors = errorsOf(files);
 

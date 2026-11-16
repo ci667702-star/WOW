@@ -16,6 +16,7 @@ import jakarta.persistence.UniqueConstraint;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /** 게임별 시설 상태. 시설 이름·종류·설명은 game-data/facilities JSON에 있다. */
 @Entity
@@ -38,16 +39,18 @@ public class Facilities {
 
     /** 내구도 (0~100) */
     @Column(nullable = false)
+    @Setter
     private int durability;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
+    @Setter
     private FacilityStatus status;
 
-    public Facilities(Games game, String facilityCode, int durability) {
+    public Facilities(Games game, String facilityCode, int durability, FacilityStatus status) {
         this.game = game;
         this.facilityCode = facilityCode;
         this.durability = durability;
-        this.status = FacilityStatus.OPERATIONAL;
+        this.status = status;
     }
 }

@@ -68,4 +68,9 @@ public class Games {
         this.day++;
         this.turn++;
     }
+
+    /** 게임을 끝낸다. 엔딩 기록은 EndingsService가 따로 저장한다. */
+    public void finish() {
+        this.status = GameStatus.FINISHED;
+    }
 }

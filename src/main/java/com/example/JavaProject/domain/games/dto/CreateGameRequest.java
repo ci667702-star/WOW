@@ -4,13 +4,13 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
 public record CreateGameRequest(
         @NotBlank @Size(max = 50) String playerName,
-        @NotNull @Valid InitialIndicators indicators
+        /* 비우면 서버 기본값으로 시작한다 */
+        @Valid InitialIndicators indicators
 ) {
     public record InitialIndicators(
             @Min(0) @Max(100) int imperialTrust,

@@ -13,5 +13,10 @@ public enum StatType {
     POLITICS,       // 정치력: 권력 관계 파악 및 정치적 협상 능력
     LEADERSHIP,     // 통솔력: 조직과 인력을 이끄는 능력
     ADMINISTRATION, // 행정력: 예산, 인력, 시설을 효율적으로 관리하는 능력
-    INTELLIGENCE    // 정보력: 조직 내부의 정보와 비밀을 수집·분석하는 능력
+    INTELLIGENCE;   // 정보력: 조직 내부의 정보와 비밀을 수집·분석하는 능력
+
+    /** 플레이어에게 보여주지 않는 능력치인지 (정치력·통솔력·행정력·정보력) */
+    public boolean isHidden() {
+        return this == POLITICS || this == LEADERSHIP || this == ADMINISTRATION || this == INTELLIGENCE;
+    }
 }

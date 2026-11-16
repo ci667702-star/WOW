@@ -2,6 +2,12 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "backend",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "C:\\Users\\master\\Desktop\\project\\JavaProject\\gradlew.bat", "-p", "C:\\Users\\master\\Desktop\\project\\JavaProject", "bootRun"],
+      "port": 8080
+    },
+    {
       "name": "backend-postgres",
       "runtimeExecutable": "cmd",
       "runtimeArgs": ["/c", "C:\\Users\\master\\Desktop\\project\\JavaProject\\gradlew.bat", "-p", "C:\\Users\\master\\Desktop\\project\\JavaProject", "bootRun", "--args=--spring.profiles.active=postgres"],

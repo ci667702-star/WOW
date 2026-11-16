@@ -5,6 +5,7 @@ import com.example.JavaProject.data.dto.ConditionData;
 import com.example.JavaProject.data.dto.EffectData;
 import com.example.JavaProject.data.dto.GameDataItem;
 import com.example.JavaProject.data.dto.NextEventData;
+import com.example.JavaProject.data.dto.OutcomeData;
 import com.example.JavaProject.data.loader.DataFile;
 import com.example.JavaProject.data.loader.GameDataException;
 import com.example.JavaProject.data.loader.GameDataFiles;
@@ -13,12 +14,15 @@ import com.example.JavaProject.domain.characters.dto.CharactersData;
 import com.example.JavaProject.domain.characters.entity.CharacterStatus;
 import com.example.JavaProject.domain.characters.entity.Position;
 import com.example.JavaProject.domain.characters.entity.StatType;
+import com.example.JavaProject.domain.endings.dto.EndingData;
+import com.example.JavaProject.domain.endings.entity.EndReason;
 import com.example.JavaProject.domain.events.dto.EventData;
+import com.example.JavaProject.domain.events.dto.FixedEventData;
 import com.example.JavaProject.domain.facilities.entity.FacilityStatus;
 import com.example.JavaProject.domain.factions.dto.FactionData;
 import com.example.JavaProject.global.enums.CardType;
 import com.example.JavaProject.global.enums.ConditionTarget;
-import com.example.JavaProject.global.enums.DecreeTargetType;
+import com.example.JavaProject.global.enums.DecreeType;
 import com.example.JavaProject.global.enums.EffectOperation;
 import com.example.JavaProject.global.enums.EffectTarget;
 import com.example.JavaProject.global.enums.Grade;
@@ -43,7 +47,7 @@ import java.util.stream.Stream;
 /**
  * game-data 검증.
  * 1단계: 필수 필드 누락, 수치 범위 (DTO의 Bean Validation 어노테이션)
- * 2단계: 중복 ID, 존재하지 않는 ID 참조, target별 key, 효과 값, 카드 종류별 규칙
+ * 2단계: 중복 ID, 존재하지 않는 ID 참조, target별 key, 효과 값, 카드 종류별 규칙, 고정 사건 규칙
  * 오류는 모두 모아 "[파일 #순번 ID] 내용" 형식으로 한 번에 던진다.
  */
 @Component
@@ -153,13 +157,17 @@ public class GameDataValidator {
             checkDuplicates(List.of(files.facilities()));
             checkDuplicates(files.cards());
             checkDuplicates(List.of(files.events()));
+            checkDuplicates(List.of(files.fixedEvents()));
             checkDuplicates(List.of(files.endings()));
 
             each(files.characters(), this::checkCharacter);
             each(List.of(files.factions()), this::checkFaction);
             each(files.cards(), this::checkCard);
             each(List.of(files.events()), this::checkEvent);
+            each(List.of(files.fixedEvents()), this::checkFixedEvent);
+            each(files.cards(), this::checkDeckCoverage);
             each(List.of(files.endings()), ending -> checkConditions(ending.conditions(), "conditions"));
+            checkEndingCoverage();
         }
 
         private <T extends GameDataItem> void each(List<DataFile<T>> fileList, Consumer<T> check) {
@@ -195,6 +203,18 @@ public class GameDataValidator {
             });
         }
 
+        /** 기한 초과와 최종 판정에는 항상 고를 수 있는 엔딩이 있어야 게임이 끝날 수 있다. */
+        private void checkEndingCoverage() {
+            current = "[" + files.endings().path() + "] ";
+            List<EndingData> endings = files.endings().items();
+            if (endings.stream().noneMatch(e -> e.reason() == EndReason.DEADLINE_MISSED)) {
+                error("기한 초과(DEADLINE_MISSED) 엔딩이 하나 이상 필요합니다");
+            }
+            if (endings.stream().noneMatch(e -> e.reason() != EndReason.DEADLINE_MISSED && e.conditions().isEmpty())) {
+                error("최종 판정용으로 조건 없는 엔딩(DEADLINE_MISSED 제외)이 하나 이상 필요합니다");
+            }
+        }
+
         private void checkCharacter(CharactersData character) {
             if (character.factionId() != null) {
                 ref(factionIds, character.factionId(), "factionId");
@@ -221,8 +241,10 @@ public class GameDataValidator {
             card.relatedFactions().forEach(id -> ref(factionIds, id, "relatedFactions"));
             card.relatedFacilities().forEach(id -> ref(facilityIds, id, "relatedFacilities"));
 
-            boolean decreeTargetAllowed = false;
             if (card.type() == CardType.WORK) {
+                if (card.choices().isEmpty()) {
+                    error("choices: 업무 카드에는 선택지가 하나 이상 필요합니다");
+                }
                 if (card.grade() == Grade.PRESIDENT) {
                     error("grade: 업무 카드는 PRESIDENT 등급일 수 없습니다");
                 }
@@ -233,8 +255,8 @@ public class GameDataValidator {
                 if (card.decreeType() == null) {
                     error("decreeType: 특별지시 카드에 필요합니다");
                 }
-                if (card.targetType() == null) {
-                    error("targetType: 특별지시 카드에 필요합니다");
+                if (!card.choices().isEmpty()) {
+                    error("choices: 특별지시 카드의 해결 방법은 고정 사건(fixed-events.json)에 정의합니다");
                 }
                 boolean president = card.grade() == Grade.PRESIDENT;
                 if (president && card.unlockConditions().isEmpty()) {
@@ -244,9 +266,54 @@ public class GameDataValidator {
                     error("unlockConditions: PRESIDENT 카드에만 쓸 수 있습니다");
                 }
                 checkConditions(card.unlockConditions(), "unlockConditions");
-                decreeTargetAllowed = card.targetType() == DecreeTargetType.CHARACTER;
             }
-            checkChoices(card.choices(), decreeTargetAllowed);
+            checkChoices(card.choices(), false);
+        }
+
+        private void checkFixedEvent(FixedEventData event) {
+            Set<DecreeType> seen = EnumSet.noneOf(DecreeType.class);
+            for (FixedEventData.Resolution resolution : event.resolutions()) {
+                String f = "resolutions[" + resolution.decreeType() + "]";
+                if (!seen.add(resolution.decreeType())) {
+                    error(f + ": 한 사건에 같은 decreeType을 두 번 쓸 수 없습니다");
+                }
+                if (resolution.grades().contains(Grade.PRESIDENT)) {
+                    error(f + ".grades: PRESIDENT 등급은 받을 수 없습니다");
+                }
+                if (new HashSet<>(resolution.grades()).size() != resolution.grades().size()) {
+                    error(f + ".grades: 같은 등급이 두 번 적혀 있습니다");
+                }
+                if (resolution.check() != null && resolution.failure() == null) {
+                    error(f + ": check가 있으면 failure가 필요합니다");
+                }
+                if (resolution.check() == null && resolution.failure() != null) {
+                    error(f + ": check가 없으면 failure는 쓰이지 않습니다");
+                }
+                checkFixedOutcome(resolution.success(), f + ".success.");
+                if (resolution.failure() != null) {
+                    checkFixedOutcome(resolution.failure(), f + ".failure.");
+                }
+            }
+        }
+
+        private void checkFixedOutcome(OutcomeData outcome, String prefix) {
+            if (!outcome.nextEvents().isEmpty()) {
+                error(prefix + "nextEvents: 고정 사건의 연쇄 사건은 아직 지원하지 않습니다");
+            }
+            checkOutcome(outcome.effects(), List.of(), prefix, true);
+        }
+
+        /** 덱에 들어가는 특별지시 카드는 적어도 한 고정 사건이 받아 줘야 한다. 아니면 해결할 방법이 없다. */
+        private void checkDeckCoverage(CardData card) {
+            if (card.type() != CardType.DECREE || card.decreeType() == null || card.grade() == Grade.PRESIDENT) {
+                return;
+            }
+            boolean accepted = files.fixedEvents().items().stream()
+                    .flatMap(event -> event.resolutions().stream())
+                    .anyMatch(resolution -> resolution.accepts(card.decreeType(), card.grade()));
+            if (!accepted) {
+                error("이 카드(" + card.decreeType() + " " + card.grade() + ")를 받아 주는 고정 사건이 없습니다");
+            }
         }
 
         private void checkEvent(EventData event) {

@@ -1,19 +1,31 @@
 package com.example.JavaProject.domain.characters.controller;
 
-import com.example.JavaProject.global.exception.BusinessException;
-import com.example.JavaProject.global.exception.ErrorCode;
+import com.example.JavaProject.domain.characters.dto.CharacterResponse;
+import com.example.JavaProject.domain.characters.service.CharactersService;
 import com.example.JavaProject.global.response.ResultDto;
-import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-@Controller
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/v1/characters")
+@RequiredArgsConstructor
 public class CharactersController {
 
-    // TODO(2단계): 인물 조회 API 구현. 그전까지는 501을 반환한다.
-    @GetMapping("/api/v1/characters/{id}")
-    public ResponseEntity<ResultDto<Void>> characters(@PathVariable Long id) {
-        throw new BusinessException(ErrorCode.NOT_IMPLEMENTED, "인물 조회 API는 2단계에서 구현됩니다.");
+    private final CharactersService charactersService;
+
+    @GetMapping
+    public ResultDto<List<CharacterResponse>> getCharacters() {
+        return ResultDto.success(charactersService.getCharacters());
+    }
+
+    /** @param id 인물 ID (예: EXE_001) */
+    @GetMapping("/{id}")
+    public ResultDto<CharacterResponse> getCharacter(@PathVariable String id) {
+        return ResultDto.success(charactersService.getCharacter(id));
     }
 }

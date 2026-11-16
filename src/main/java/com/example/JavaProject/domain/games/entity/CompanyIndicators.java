@@ -5,11 +5,13 @@ import jakarta.persistence.Embeddable;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.Setter;
 import lombok.NoArgsConstructor;
 
 /** 회사 운영 지표. games 테이블에 컬럼으로 포함된다. 각 지표의 영향은 Service에서 판정한다. */
 @Embeddable
 @Getter
+@Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 public class CompanyIndicators {

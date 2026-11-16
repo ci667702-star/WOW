@@ -68,5 +68,40 @@
       "fatigue": 20,
       "playerRelation": -10
     }
+  },
+  {
+    "id": "EXE_003",
+    "name": "연화선(燕華善)",
+    "title": "감사실장",
+    "position": "DIRECTOR",
+    "grade": "GOLD",
+    "department": "AUDIT",
+    "factionId": "REFORM",
+    "personality": "BUREAUCRAT",
+    "background": "장부의 숫자 하나가 어긋나면 사흘 밤을 새워서라도 찾아내는 감사실장. 그의 서랍에는 아직 꺼내지 않은 보고서가 쌓여 있다.",
+    "ambition": "공사의 썩은 수로를 남김없이 걷어 내는 것",
+    "expertise": "회계 감사와 비리 조사",
+    "stats": {
+      "VITALITY": 50,
+      "CHARISMA": 55,
+      "WISDOM": 80,
+      "STEALTH": 45,
+      "COMBAT": 25,
+      "SOCIAL": 40,
+      "SURVIVAL": 55,
+      "MAGIC": 35,
+      "POLITICS": 65,
+      "LEADERSHIP": 60,
+      "ADMINISTRATION": 80,
+      "INTELLIGENCE": 90
+    },
+    "initialState": {
+      "loyalty": 45,
+      "influence": 60,
+      "ambition": 50,
+      "discontent": 35,
+      "fatigue": 30,
+      "playerRelation": 0
+    }
   }
 ]

@@ -9,7 +9,6 @@ import com.example.JavaProject.global.enums.DecreeType;
 import com.example.JavaProject.global.enums.Grade;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
 import java.util.List;
@@ -29,7 +28,7 @@ import java.util.List;
  * @param relatedCharacters 관련 인물 ID 목록
  * @param relatedFactions 관련 파벌 ID 목록
  * @param relatedFacilities 관련 시설 ID 목록
- * @param choices 플레이어가 선택할 수 있는 선택지 목록
+ * @param choices 플레이어가 선택할 수 있는 선택지 목록 (업무 카드 전용. 특별지시 카드는 고정 사건에서 해결하므로 비운다)
  */
 public record CardData(
         @NotBlank String id,
@@ -44,7 +43,7 @@ public record CardData(
         List<@NotBlank String> relatedCharacters,
         List<@NotBlank String> relatedFactions,
         List<@NotBlank String> relatedFacilities,
-        @NotEmpty List<@Valid @NotNull ChoiceData> choices
+        List<@Valid @NotNull ChoiceData> choices
 ) implements GameDataItem {
     public CardData {
         conditions = conditions == null ? List.of() : conditions;

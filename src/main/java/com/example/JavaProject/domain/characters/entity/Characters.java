@@ -2,6 +2,7 @@ package com.example.JavaProject.domain.characters.entity;
 
 import com.example.JavaProject.domain.factions.entity.Factions;
 import com.example.JavaProject.domain.games.entity.Games;
+import com.example.JavaProject.global.enums.Grade;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -54,6 +55,11 @@ public class Characters {
     @Column(nullable = false, length = 30)
     private Position position;
 
+    /** 현재 등급. 명령 카드의 대상 자격을 정한다 (초기값은 JSON, 직급이 바뀌면 함께 바뀐다) */
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private Grade grade;
+
     /** 현재 소속 부서 (인사 이동으로 변경) */
     @Column(length = 50)
     private String departmentCode;
@@ -79,14 +85,25 @@ public class Characters {
     @Column(name = "stat_value", nullable = false)
     private Map<StatType, Integer> stats = new EnumMap<>(StatType.class);
 
-    public Characters(Games game, String characterCode, Position position, Factions faction,
-                      PoliticalState politicalState, Map<StatType, Integer> stats) {
+    public Characters(Games game, String characterCode, Position position, Grade grade, String departmentCode,
+                      Factions faction, PoliticalState politicalState, Map<StatType, Integer> stats) {
         this.game = game;
         this.characterCode = characterCode;
         this.position = position;
+        this.grade = grade;
+        this.departmentCode = departmentCode;
         this.faction = faction;
         this.politicalState = politicalState;
         this.stats.putAll(stats);
         this.status = CharacterStatus.ACTIVE;
+    }
+
+    public void changePosition(Position position, Grade grade) {
+        this.position = position;
+        this.grade = grade;
+    }
+
+    public void changeStatus(CharacterStatus status) {
+        this.status = status;
     }
 }

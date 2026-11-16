@@ -59,6 +59,16 @@ public class Cards {
     /** 선택지 판정 결과. 성공이면 true, 실패면 false이며, 아직 처리하지 않았으면 null이다. */
     private Boolean succeeded;
 
+    /** 명령으로 지급된 날. 덱에 있는 동안은 null이다. */
+    private Integer issuedDay;
+
+    /** 이 날까지 해결해야 한다. 덱에 있는 동안은 null이다. */
+    private Integer deadlineDay;
+
+    /** 카드를 깬 고정 사건의 ID. 처리 전에는 null이다. */
+    @Column(length = 50)
+    private String eventCode;
+
     /**
      * 카드 인스턴스를 만든다.
      * 일반 카드는 IN_DECK, 해금 조건이 있는 PRESIDENT 카드는 LOCKED로 시작한다.
@@ -71,5 +81,21 @@ public class Cards {
         this.game = game;
         this.cardCode = cardCode;
         this.status = status;
+    }
+
+    /** 덱에서 꺼내 대상과 기한을 정해 플레이어에게 지급한다. */
+    public void issue(int day, int deadlineDay, String targetCode) {
+        this.status = CardStatus.IN_HAND;
+        this.issuedDay = day;
+        this.deadlineDay = deadlineDay;
+        this.targetCode = targetCode;
+    }
+
+    /** 고정 사건에서 카드를 깬다. 사건 판정의 성패와 관계없이 카드는 사용 완료가 된다. */
+    public void resolve(int turn, String eventCode, boolean succeeded) {
+        this.status = CardStatus.USED;
+        this.usedTurn = turn;
+        this.eventCode = eventCode;
+        this.succeeded = succeeded;
     }
 }

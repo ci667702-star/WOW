@@ -15,9 +15,9 @@ public class GameDataConfig {
         GameDataFiles files = loader.load();
         validator.validate(files);
         GameData data = GameData.from(files);
-        log.info("game-data 로드 완료: 인물 {}, 파벌 {}, 시설 {}, 카드 {}, 사건 {}, 엔딩 {}",
+        log.info("game-data 로드 완료: 인물 {}, 파벌 {}, 시설 {}, 카드 {}, 사건 {}, 고정 사건 {}, 엔딩 {}",
                 data.characters().size(), data.factions().size(), data.facilities().size(),
-                data.cards().size(), data.events().size(), data.endings().size());
+                data.cards().size(), data.events().size(), data.fixedEvents().size(), data.endings().size());
         return data;
     }
 }

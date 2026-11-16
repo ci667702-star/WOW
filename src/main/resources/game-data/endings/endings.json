@@ -1,5 +1,14 @@
 [
   {
+    "id": "END_DECREE_EXPIRED",
+    "name": "거두어진 인장",
+    "type": "DEFEAT",
+    "reason": "DEADLINE_MISSED",
+    "priority": 0,
+    "description": "총재가 내린 명령을 기한 안에 이행하지 못했다. 총재실로 불려 간 다음 날, 수문장의 인장은 다른 사람의 손에 들려 있었다.",
+    "conditions": []
+  },
+  {
     "id": "END_STAFF_REVOLT",
     "name": "성난 물결",
     "type": "DEFEAT",

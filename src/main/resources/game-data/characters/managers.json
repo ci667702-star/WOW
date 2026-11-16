@@ -68,5 +68,40 @@
       "fatigue": 35,
       "playerRelation": 30
     }
+  },
+  {
+    "id": "MGR_003",
+    "name": "구양직(歐陽直)",
+    "title": "재무부장",
+    "position": "MANAGER",
+    "grade": "SILVER",
+    "department": "FINANCE",
+    "factionId": "IMPERIAL",
+    "personality": "ROYALIST",
+    "background": "황실 내탕고에서 파견되어 온 재무부장. 공사의 돈이 어디로 흐르는지 매달 황도로 서신을 보낸다.",
+    "ambition": "황실의 눈과 귀로서 공을 인정받아 황도로 돌아가는 것",
+    "expertise": "자금 운용과 황실 보고",
+    "stats": {
+      "VITALITY": 50,
+      "CHARISMA": 50,
+      "WISDOM": 65,
+      "STEALTH": 55,
+      "COMBAT": 20,
+      "SOCIAL": 60,
+      "SURVIVAL": 50,
+      "MAGIC": 30,
+      "POLITICS": 70,
+      "LEADERSHIP": 45,
+      "ADMINISTRATION": 75,
+      "INTELLIGENCE": 60
+    },
+    "initialState": {
+      "loyalty": 40,
+      "influence": 45,
+      "ambition": 60,
+      "discontent": 20,
+      "fatigue": 30,
+      "playerRelation": -5
+    }
   }
 ]

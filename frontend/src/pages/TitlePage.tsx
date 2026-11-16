@@ -1,18 +1,44 @@
 import { useEffect, useState } from 'react'
-import { getHealth } from '../api/client'
+import { createGame, errorMessage, getBoard, getHealth } from '../api/client'
 
 type ServerStatus = 'checking' | 'up' | 'down'
 
-const MENU = ['새 게임', '이어하기', '설정', '도감']
+interface Props {
+  onOpenCodex: () => void
+  onEnterGame: () => void
+}
 
-export default function TitlePage() {
+const MENU_BUTTON =
+  'rounded border border-gold/60 bg-ink-soft py-3 text-paper hover:border-gold hover:text-gold disabled:border-gold/20 disabled:text-paper-dim disabled:hover:text-paper-dim'
+
+export default function TitlePage({ onOpenCodex, onEnterGame }: Props) {
   const [status, setStatus] = useState<ServerStatus>('checking')
+  const [hasActiveGame, setHasActiveGame] = useState(false)
+  const [name, setName] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     getHealth()
       .then(() => setStatus('up'))
       .catch(() => setStatus('down'))
+    getBoard()
+      .then((board) => setHasActiveGame(board.game.status === 'IN_PROGRESS'))
+      .catch(() => setHasActiveGame(false))
   }, [])
+
+  const startGame = async () => {
+    setBusy(true)
+    setError(null)
+    try {
+      await createGame(name.trim() || '이름 없는 수문장')
+      onEnterGame()
+    } catch (e) {
+      setError(errorMessage(e))
+    } finally {
+      setBusy(false)
+    }
+  }
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-10 px-4">
@@ -22,18 +48,28 @@ export default function TitlePage() {
         <p className="mt-2 text-sm tracking-[0.3em] text-paper-dim">WARDEN OF WATERS</p>
       </header>
 
-      {/* 메뉴는 아직 기능이 없다. 해당 단계에서 연결한다. */}
       <nav className="flex w-full max-w-xs flex-col gap-3">
-        {MENU.map((label) => (
-          <button
-            key={label}
-            type="button"
-            disabled
-            className="rounded border border-gold/30 bg-ink-soft py-3 text-paper-dim"
-          >
-            {label} <span className="text-xs">(준비 중)</span>
-          </button>
-        ))}
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          maxLength={50}
+          placeholder="수문장의 이름"
+          aria-label="수문장의 이름"
+          className="rounded border border-gold/30 bg-ink px-3 py-2 text-center text-paper placeholder:text-paper-dim/60 focus:border-gold focus:outline-none"
+        />
+        <button type="button" onClick={startGame} disabled={busy || status !== 'up'} className={MENU_BUTTON}>
+          새 게임
+        </button>
+        <button type="button" onClick={onEnterGame} disabled={!hasActiveGame} className={MENU_BUTTON}>
+          이어하기
+        </button>
+        <button type="button" disabled className={MENU_BUTTON}>
+          설정 <span className="text-xs">(준비 중)</span>
+        </button>
+        <button type="button" onClick={onOpenCodex} className={MENU_BUTTON}>
+          도감
+        </button>
+        {error && <p className="text-center text-sm text-cinnabar">{error}</p>}
       </nav>
 
       <footer className="text-xs text-paper-dim">

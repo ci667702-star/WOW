@@ -5,6 +5,7 @@ import com.example.JavaProject.domain.cards.dto.CardData;
 import com.example.JavaProject.domain.characters.dto.CharactersData;
 import com.example.JavaProject.domain.endings.dto.EndingData;
 import com.example.JavaProject.domain.events.dto.EventData;
+import com.example.JavaProject.domain.events.dto.FixedEventData;
 import com.example.JavaProject.domain.facilities.dto.FacilityData;
 import com.example.JavaProject.domain.factions.dto.FactionData;
 import lombok.RequiredArgsConstructor;
@@ -39,6 +40,7 @@ public class GameDataLoader {
                         read("cards/work-cards.json", CardData.class),
                         read("cards/decree-cards.json", CardData.class)),
                 read("events/events.json", EventData.class),
+                read("events/fixed-events.json", FixedEventData.class),
                 read("endings/endings.json", EndingData.class));
     }
 

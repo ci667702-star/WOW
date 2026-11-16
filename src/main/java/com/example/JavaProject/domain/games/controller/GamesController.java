@@ -1,7 +1,9 @@
 package com.example.JavaProject.domain.games.controller;
 
 import com.example.JavaProject.domain.games.dto.CreateGameRequest;
+import com.example.JavaProject.domain.games.dto.GameBoardResponse;
 import com.example.JavaProject.domain.games.dto.GameStateResponse;
+import com.example.JavaProject.domain.games.service.GameBoardService;
 import com.example.JavaProject.domain.games.service.GamesService;
 import com.example.JavaProject.global.response.ResultDto;
 import jakarta.validation.Valid;
@@ -19,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class GamesController {
 
     private final GamesService gamesService;
+    private final GameBoardService gameBoardService;
 
     @PostMapping
     public ResultDto<GameStateResponse> createGame(@Valid @RequestBody CreateGameRequest request) {
@@ -33,5 +36,17 @@ public class GamesController {
     @PostMapping("/nextday")
     public ResultDto<GameStateResponse> nextDay() {
         return ResultDto.success(gamesService.nextDay());
+    }
+
+    /** 가장 최근 게임의 화면 정보. 끝난 게임이면 엔딩이 함께 온다. */
+    @GetMapping("/board")
+    public ResultDto<GameBoardResponse> getBoard() {
+        return ResultDto.success(gameBoardService.getLatestBoard());
+    }
+
+    /** 진행 중인 게임을 포기한다. */
+    @PostMapping("/abandon")
+    public ResultDto<GameStateResponse> abandon() {
+        return ResultDto.success(gamesService.abandon());
     }
 }

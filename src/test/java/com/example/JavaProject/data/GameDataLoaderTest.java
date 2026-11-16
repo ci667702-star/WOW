@@ -36,12 +36,13 @@ class GameDataLoaderTest {
         validator.validate(files);
         GameData data = GameData.from(files);
 
-        assertThat(data.characters()).hasSize(6);
+        assertThat(data.characters()).hasSize(8);
         assertThat(data.factions()).hasSize(5);
         assertThat(data.facilities()).hasSize(3);
-        assertThat(data.cards()).hasSize(8);
+        assertThat(data.cards()).hasSize(12);
         assertThat(data.events()).hasSize(5);
-        assertThat(data.endings()).hasSize(7).extracting(EndingData::priority).isSorted();
+        assertThat(data.fixedEvents()).hasSize(5);
+        assertThat(data.endings()).hasSize(8).extracting(EndingData::priority).isSorted();
     }
 
     @Test

@@ -2,11 +2,15 @@ package com.example.JavaProject.domain.cards.controller;
 
 import com.example.JavaProject.domain.cards.dto.CardActionRequest;
 import com.example.JavaProject.domain.cards.dto.CardData;
+import com.example.JavaProject.domain.cards.dto.DecreeUseRequest;
+import com.example.JavaProject.domain.cards.dto.DecreeUseResponse;
 import com.example.JavaProject.domain.cards.service.CardsService;
+import com.example.JavaProject.domain.cards.service.DecreeService;
 import com.example.JavaProject.global.response.ResultDto;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,6 +30,9 @@ public class CardsController {
 
     /** 카드의 조회와 선택 규칙을 처리하는 서비스. 컨트롤러는 이 서비스의 결과를 HTTP 응답으로 감싼다. */
     private final CardsService cardsService;
+
+    /** 명령(특별지시) 카드의 사용 규칙을 처리하는 서비스 */
+    private final DecreeService decreeService;
 
     /**
      * 현재 진행 중인 게임에서 화면에 표시할 카드 목록을 조회한다.
@@ -50,5 +57,19 @@ public class CardsController {
     public ResultDto<Void> chooseCard(@Valid @RequestBody CardActionRequest request) {
         cardsService.chooseCard(request);
         return ResultDto.success(null);
+    }
+
+    /**
+     * 손에 든 명령 카드를 고정 사건에서 사용한다.
+     * 사건이 이 카드를 받는지, 대상의 등급이 카드 등급 이상인지 등은 {@link DecreeService}가 확인한다.
+     *
+     * @param cardId 보드의 hand[].id
+     * @param request 고정 사건, 대상 인물, 수행 인물(선택)
+     * @return 판정 결과와 이벤트 로그 요약
+     */
+    @PostMapping("/{cardId}/use")
+    public ResultDto<DecreeUseResponse> useDecree(@PathVariable Long cardId,
+                                                   @Valid @RequestBody DecreeUseRequest request) {
+        return ResultDto.success(decreeService.use(cardId, request));
     }
 }

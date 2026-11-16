@@ -14,6 +14,7 @@ import jakarta.persistence.UniqueConstraint;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 /** 게임별 파벌 상태. 파벌 이름·설명·목표는 game-data/factions JSON에 있다. */
 @Entity
@@ -36,15 +37,18 @@ public class Factions {
 
     /** 영향력 (0~100) */
     @Column(nullable = false)
+    @Setter
     private int influence;
 
     /** 플레이어에 대한 태도 (-100 적대 ~ 100 지지) */
     @Column(nullable = false)
+    @Setter
     private int attitude;
 
-    public Factions(Games game, String factionCode, int influence) {
+    public Factions(Games game, String factionCode, int influence, int attitude) {
         this.game = game;
         this.factionCode = factionCode;
         this.influence = influence;
+        this.attitude = attitude;
     }
 }
